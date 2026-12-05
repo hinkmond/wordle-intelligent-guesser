@@ -30,7 +30,8 @@ public class WordleIntelligentGuesser {
         ChromeOptions chrome_options = new ChromeOptions();
         chrome_options.addArguments("--window-size=860,820", "--window-position=0,0", "--remote-allow-origins=*");
         chrome_options.setBinary("/Applications/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing");
-        System.setProperty("webdriver.chrome.driver", "/opt/homebrew/bin/chromedriver");
+        // Selenium Manager automatically downloads the matching ChromeDriver to ~/.cache/selenium
+        //System.setProperty("webdriver.chrome.driver", "/opt/homebrew/bin/chromedriver");
         WebDriver driver = new ChromeDriver(chrome_options);
         WebElement closeIcon;
         WebElement keyEnter;
@@ -78,9 +79,16 @@ public class WordleIntelligentGuesser {
                 .findElement(By.cssSelector("button[data-testid='Play']"));
         playButton.click();
 
-        // Next, click the close "X" button.
-        // Selector for Game instructions close "X" button (not SVG)
-        closeIcon = driver.findElement(By.cssSelector("button[aria-label='Close']"));
+        // 1. Overlay: //*[@id="intsl-skip"]
+        By overlayLocator = By.xpath("//*[@id=\"intsl-skip\"]");
+        // 2. Initialize WebDriverWait with a timeout
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        // 3. Wait until the overlay is displayed by the DOM
+        wait.until(ExpectedConditions.visibilityOfElementLocated(overlayLocator));
+
+        // Next, click the close or skip button.
+        // Xpath: //*[@id="intsl-skip"]/button
+        closeIcon = driver.findElement(By.xpath("//*[@id=\"intsl-skip\"]/button"));
         closeIcon.click();
 
         // Selector for World App: #wordle-app-game
